@@ -13,6 +13,8 @@ namespace nystudio107\seomatic\helpers;
 
 use Craft;
 use craft\base\Element;
+use craft\db\Query;
+use craft\db\Table;
 use craft\errors\SiteNotFoundException;
 use craft\helpers\DateTimeHelper;
 use craft\web\twig\variables\Paginate;
@@ -569,17 +571,44 @@ class DynamicMeta
             $sites = Craft::$app->getSites()->getAllSites();
         }
         $elements = Craft::$app->getElements();
+        // The matched element is the same for every site, so look it up once, and then fetch
+        // its URIs and its per-site elements with one query each rather than a set of queries per site
+        $matchedElement = $elements->getElementByUri($requestUri, $thisSite->id, true);
+        $siteUris = [];
+        $siteElements = null;
+        if ($matchedElement) {
+            $siteIds = array_map(static fn($site) => $site->id, $sites);
+            $siteUris = (new Query())
+                ->select(['siteId', 'uri'])
+                ->from([Table::ELEMENTS_SITES])
+                ->where(['elementId' => $matchedElement->getId(), 'siteId' => $siteIds])
+                ->pairs();
+            // A draft or revision shares its URI with its canonical element, which is what a lookup
+            // by URI resolves to, so only fetch the per-site elements by id for a canonical element
+            if (!$matchedElement->getIsDraft() && !$matchedElement->getIsRevision()) {
+                $siteElements = $elements->createElementQuery($matchedElement::class)
+                    ->id($matchedElement->getId())
+                    ->siteId($siteIds)
+                    ->status(null)
+                    ->drafts(null)
+                    ->provisionalDrafts(null)
+                    ->revisions(null)
+                    ->indexBy('siteId')
+                    ->all();
+            }
+        }
         foreach ($sites as $site) {
             $includeUrl = true;
-            $matchedElement = $elements->getElementByUri($requestUri, $thisSite->id, true);
             if ($matchedElement) {
-                $url = $elements->getElementUriForSite($matchedElement->getId(), $site->id);
+                $url = array_key_exists($site->id, $siteUris) ? $siteUris[$site->id] : false;
                 // See if they have disabled sitemaps or robots for this entry,
                 // and if so, don't include it in the hreflang
                 $element = null;
                 if ($url) {
-                    /** @var Element $element */
-                    $element = $elements->getElementByUri($url, $site->id, false);
+                    /** @var Element|null $element */
+                    $element = $siteElements !== null
+                        ? ($siteElements[$site->id] ?? null)
+                        : $elements->getElementByUri($url, $site->id, false);
                 }
                 if ($element !== null) {
                     /** @var MetaBundle $metaBundle */
