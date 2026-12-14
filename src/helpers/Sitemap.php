@@ -112,11 +112,6 @@ class Sitemap
             $groupSiteIds = Craft::$app->getSites()->allSiteIds;
         }
 
-        $lines = [];
-        // Sitemap index XML header and opening tag
-        $lines[] = '<?xml version="1.0" encoding="UTF-8"?>';
-        $lines[] = '<?xml-stylesheet type="text/xsl" href="sitemap.xsl"?>';
-        // One sitemap entry for each element
         $metaBundle = Seomatic::$plugin->metaBundles->getMetaBundleBySourceHandle(
             $type,
             $handle,
@@ -140,7 +135,6 @@ class Sitemap
             $urlsetLine .= ' xmlns:news="http://www.google.com/schemas/sitemap-news/0.9"';
         }
         $urlsetLine .= '>';
-        $lines[] = $urlsetLine;
 
         // Get all of the elements for this meta bundle type
         $seoElement = Seomatic::$plugin->seoElements->getSeoElementByMetaBundleType($metaBundle->sourceBundleType);
@@ -157,6 +151,8 @@ class Sitemap
         if (!$totalElements) {
             return null;
         }
+
+        $lines = [self::xmlHeader(), $urlsetLine];
 
         // Stash the sitemap attributes so they can be modified on a per-entry basis
         $stashedSitemapAttrs = $metaBundle->metaSitemapVars->getAttributes();
@@ -495,6 +491,17 @@ class Sitemap
     public static function encodeSitemapEntity(string $text): string
     {
         return Html::encode(UrlHelper::encodeUrl($text));
+    }
+
+    /**
+     * Embed the stylesheet so proxied sitemaps don't need a separate CSS route.
+     */
+    public static function xmlHeader(): string
+    {
+        $css = PluginTemplate::renderPluginTemplate('_frontend/pages/sitemap-css.twig');
+
+        return '<?xml version="1.0" encoding="UTF-8"?>'
+            . '<?xml-stylesheet type="text/css" href="data:text/css;base64,' . base64_encode($css) . '"?>';
     }
 
     /**

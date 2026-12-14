@@ -482,7 +482,7 @@ SEOmatic also allows you to query for `sitemapStyles`:
 }
 ```
 
-This returns the [XSL stylesheet](https://www.w3.org/Style/XSL/WhatIsXSL.html) that SEOmatic uses to make the sitemaps pleasant for humans to read.
+This returns the legacy `sitemap.xsl` file for older clients. The `sitemapIndexes` and `sitemaps` queries now return XML with embedded CSS, so you can serve those files without a separate style sheet.
 
 ### Meta Container API Endpoints
 

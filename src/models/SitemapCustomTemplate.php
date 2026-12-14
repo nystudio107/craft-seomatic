@@ -17,6 +17,7 @@ use nystudio107\seomatic\base\FrontendTemplate;
 use nystudio107\seomatic\base\SitemapInterface;
 use nystudio107\seomatic\events\RegisterSitemapUrlsEvent;
 use nystudio107\seomatic\helpers\MetaValue as MetaValueHelper;
+use nystudio107\seomatic\helpers\Sitemap;
 use nystudio107\seomatic\helpers\UrlHelper;
 use nystudio107\seomatic\Seomatic;
 use yii\caching\TagDependency;
@@ -141,19 +142,11 @@ class SitemapCustomTemplate extends FrontendTemplate implements SitemapInterface
                 'Sitemap Custom cache miss: ' . $handle . '/' . $siteId,
                 __METHOD__
             );
-            $lines = [];
-            // Sitemap index XML header and opening tag
-            $lines[] = '<?xml version="1.0" encoding="UTF-8"?>';
-            $lines[] = '<?xml-stylesheet type="text/xsl" href="sitemap.xsl"?>';
-            // One sitemap entry for each element
             $metaBundle = Seomatic::$plugin->metaBundles->getGlobalMetaBundle($siteId, false);
             // If it's disabled, just throw a 404
             if ($metaBundle === null) {
                 throw new NotFoundHttpException(Craft::t('seomatic', 'Page not found.'));
             }
-            $urlsetLine = '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"';
-            $urlsetLine .= '>';
-            $lines[] = $urlsetLine;
             // If it's null, just throw a 404
             if ($metaBundle->metaSiteVars->additionalSitemapUrls === null) {
                 throw new NotFoundHttpException(Craft::t('seomatic', 'Page not found.'));
@@ -167,6 +160,7 @@ class SitemapCustomTemplate extends FrontendTemplate implements SitemapInterface
             ]);
             $this->trigger(self::EVENT_REGISTER_SITEMAP_URLS, $event);
             $additionalSitemapUrls = array_filter($event->sitemaps);
+            $lines = [Sitemap::xmlHeader(), '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'];
             // Output the sitemap entry
             foreach ($additionalSitemapUrls as $additionalSitemapUrl) {
                 $loc = MetaValueHelper::parseString($additionalSitemapUrl['loc']);

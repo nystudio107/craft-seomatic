@@ -62,6 +62,14 @@ Because SEOmatic now paginates sitemaps, they are no longer generated via length
 
 ...has been deprecated as well.
 
+### Viewing Sitemaps in a Browser
+
+Open `/sitemap.xml` to see the sitemap index. To view an individual sitemap, copy its URL into the address bar. The table shows each URL, its image count, and its last modified date.
+
+SEOmatic embeds CSS in the XML as a `data:` URI. URLs appear as plain text, so use your browser’s Back button to return to the index. If a Content Security Policy blocks `data:` in `style-src` on sitemap responses, the browser can’t apply the CSS.
+
+To customize the table, create `templates/seomatic/_frontend/pages/sitemap-css.twig` and clear SEOmatic’s sitemap caches. The old `sitemap-styles.twig` template still controls the legacy XSL file.
+
 ### Additional Sitemaps
 
 If you have custom sitemaps that are not in the CMS, you can manually add them to their own Sitemap Index via **Site Settings** → **Sitemap**.
