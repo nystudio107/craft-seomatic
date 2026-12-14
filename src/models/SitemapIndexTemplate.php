@@ -158,11 +158,7 @@ class SitemapIndexTemplate extends FrontendTemplate implements SitemapInterface
                 'Sitemap index cache miss',
                 __METHOD__
             );
-            $lines = [];
-            // Sitemap index XML header and opening tag
-            $lines[] = '<?xml version="1.0" encoding="UTF-8"?>';
-            $lines[] = '<?xml-stylesheet type="text/xsl" href="sitemap.xsl"?>';
-            $lines[] = '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
+            $lines = [Sitemap::xmlHeader(), '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'];
             // One sitemap entry for each MeteBundle
             $metaBundles = Seomatic::$plugin->metaBundles->getContentMetaBundlesForSiteId($siteId);
             Seomatic::$plugin->metaBundles->pruneVestigialMetaBundles($metaBundles);

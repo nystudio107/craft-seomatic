@@ -188,7 +188,7 @@ class Seomatic extends Plugin
     /**
      * @var string
      */
-    public string $schemaVersion = '3.0.13';
+    public string $schemaVersion = '3.0.14';
 
     /**
      * @var bool

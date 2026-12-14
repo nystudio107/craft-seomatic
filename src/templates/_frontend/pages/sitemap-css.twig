@@ -1,0 +1,134 @@
+@namespace url(http://www.sitemaps.org/schemas/sitemap/0.9);
+@namespace image url(http://www.google.com/schemas/sitemap-image/1.1);
+
+sitemapindex, urlset {
+    display: flex;
+    flex-direction: column;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2% 5%;
+    font: 16px/1.4 sans-serif;
+    color: #242628;
+    counter-reset: entries;
+}
+
+sitemapindex::before, urlset::before {
+    margin: 0.67em 0;
+    font-size: 2em;
+    font-weight: bold;
+    order: -2;
+}
+
+sitemapindex::before {
+    content: "XML Sitemap Index";
+}
+
+urlset::before {
+    content: "XML Sitemap";
+}
+
+{# Read the final count after the entries, but show it above the table. #}
+sitemapindex::after, urlset::after {
+    order: -1;
+    margin-bottom: 18px;
+    white-space: pre-line;
+}
+
+sitemapindex::after {
+    content: "This index lists sitemaps for search engines to crawl. Choose View Source to see the XML.\A\ASitemaps in this index: " counter(entries);
+}
+
+urlset::after {
+    content: "This sitemap lists URLs for search engines to crawl. Choose View Source to see the XML.\A\AURLs in this sitemap: " counter(entries);
+}
+
+sitemap, url {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(16em, 36%);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+    counter-increment: entries;
+}
+
+url {
+    grid-template-columns: minmax(0, 1fr) 5em min(16em, 36%);
+    counter-reset: images;
+}
+
+sitemap:nth-child(odd), url:nth-child(odd) {
+    background: rgba(0, 0, 0, 0.04);
+}
+
+sitemap:hover, url:hover {
+    background: #e2edf2;
+}
+
+url > *|*, image|image > *|* {
+    display: none;
+}
+
+sitemap > loc, sitemap > lastmod, url > loc, url > lastmod, url::after {
+    display: block;
+    padding: 5px;
+}
+
+lastmod {
+    grid-column: -2;
+}
+
+url > image|image {
+    display: block;
+    position: absolute;
+    counter-increment: images;
+}
+
+url::after {
+    content: counter(images);
+    grid-column: 2;
+    grid-row: 1;
+}
+
+{# The first entry supplies the column headings. #}
+sitemap:first-child > *, url:first-child::after {
+    grid-row: 2;
+}
+
+url:first-child {
+    grid-template-rows: auto 1fr;
+}
+
+url:first-child > loc, url:first-child > lastmod {
+    grid-row: 1 / 3;
+    padding-top: 0;
+}
+
+sitemap:first-child::before, sitemap:first-child::after,
+url:first-child::before, url:first-child > loc::before, url:first-child > lastmod::before {
+    padding: 5px;
+    border-bottom: 1px solid #7d878a;
+    background: white;
+    font-weight: bold;
+}
+
+sitemap:first-child::before {
+    content: "Sitemaps";
+}
+
+url:first-child::before {
+    content: "Images";
+    grid-column: 2;
+    grid-row: 1;
+}
+
+url:first-child > loc::before, url:first-child > lastmod::before {
+    display: block;
+    margin: 0 -5px 5px;
+}
+
+url:first-child > loc::before {
+    content: "URLs";
+}
+
+sitemap:first-child::after, url:first-child > lastmod::before {
+    content: "Last Modified";
+}

@@ -1,5 +1,9 @@
 # SEOmatic Changelog
 
+## 5.1.26 - UNRELEASED
+### Changed
+* Sitemaps now use embedded CSS to stay readable in browsers without XSLT support. URLs appear as plain text ([#1780](https://github.com/nystudio107/craft-seomatic/issues/1780))
+
 ## 5.1.25 - 2026.11.27
 ### Fixed
 * Run `rawurldecode()` on URLs as part of the sanitization process
