@@ -37,6 +37,14 @@ use function is_array;
  */
 class Text
 {
+    // Protected Static Properties
+    // =========================================================================
+
+    /**
+     * @var \HTMLPurifier|null Shared purifier that strips all HTML, see stripHtml()
+     */
+    protected static ?\HTMLPurifier $stripHtmlPurifier = null;
+
     // Constants
     // =========================================================================
 
@@ -68,7 +76,7 @@ class Text
         $result = $string;
 
         if (!empty($string)) {
-            $string = HtmlPurifier::process($string, ['HTML.Allowed' => '']);
+            $string = self::stripHtml($string);
             $string = html_entity_decode($string, ENT_NOQUOTES, 'UTF-8');
             $result = StringHelper::truncate($string, $length, $substring);
         }
@@ -93,7 +101,7 @@ class Text
         $result = $string;
 
         if (!empty($string)) {
-            $string = HtmlPurifier::process($string, ['HTML.Allowed' => '']);
+            $string = self::stripHtml($string);
             $string = html_entity_decode($string, ENT_NOQUOTES, 'UTF-8');
             $result = StringHelper::safeTruncate($string, $length, $substring);
         }
@@ -339,7 +347,7 @@ class Text
         $str = rawurldecode($str);
         // Remove any linebreaks
         $str = (string)preg_replace("/\r|\n/", "", $str);
-        $str = HtmlPurifier::process($str, ['HTML.Allowed' => '']);
+        $str = self::stripHtml($str);
         $str = html_entity_decode($str, ENT_NOQUOTES, 'UTF-8');
         // Remove any embedded Twig code
         $str = preg_replace('/{{.*?}}/', '', $str);
@@ -363,7 +371,7 @@ class Text
     public static function smartStripTags($str)
     {
         $str = str_replace('<', ' <', $str);
-        $str = HtmlPurifier::process($str, ['HTML.Allowed' => '']);
+        $str = self::stripHtml($str);
         $str = html_entity_decode($str, ENT_NOQUOTES, 'UTF-8');
         $str = str_replace('  ', ' ', $str);
 
@@ -386,7 +394,7 @@ class Text
         // Convert to UTF-8
         $text = StringHelper::convertToUtf8($text);
         // Strip HTML tags
-        $text = HtmlPurifier::process($text, ['HTML.Allowed' => '']);
+        $text = self::stripHtml($text);
         $text = html_entity_decode($text, ENT_NOQUOTES, 'UTF-8');
         // Remove excess whitespace
         $text = preg_replace('/\s{2,}/u', ' ', $text);
@@ -430,5 +438,31 @@ class Text
         }
 
         return $stopWords;
+    }
+
+    /**
+     * Strip all HTML from $str, equivalent to
+     * `HtmlPurifier::process($str, ['HTML.Allowed' => ''])`, but reusing a
+     * single purifier instance. Creating a purifier rebuilds the whole HTML
+     * definition, which is expensive when called hundreds of times per request
+     *
+     * @param mixed $str
+     *
+     * @return string
+     */
+    protected static function stripHtml($str): string
+    {
+        if (self::$stripHtmlPurifier === null) {
+            // Mirror yii\helpers\BaseHtmlPurifier::process()
+            $config = \HTMLPurifier_Config::create(['HTML.Allowed' => '']);
+            $config->autoFinalize = false;
+            $purifier = new \HTMLPurifier($config);
+            $purifier->config->set('Cache.SerializerPath', \Craft::$app->getRuntimePath());
+            $purifier->config->set('Cache.SerializerPermissions', 0775);
+            HtmlPurifier::configure($config);
+            self::$stripHtmlPurifier = $purifier;
+        }
+
+        return self::$stripHtmlPurifier->purify($str);
     }
 }

@@ -29,6 +29,19 @@ class UrlHelper extends CraftUrlHelper
     // Public Static Properties
     // =========================================================================
 
+    // Protected Static Properties
+    // =========================================================================
+
+    /**
+     * @var array Memoized site index paths, see getSiteIndexPaths()
+     */
+    protected static array $siteIndexPaths = [];
+
+    /**
+     * @var string|null The sites the memoized site index paths were built for
+     */
+    protected static ?string $siteIndexPathsCacheKey = null;
+
     // Public Static Methods
     // =========================================================================
 
@@ -233,23 +246,48 @@ class UrlHelper extends CraftUrlHelper
      */
     public static function urlIsSiteIndex(string $url): bool
     {
+        // Normalizes a URI path by trimming leading/ trailing slashes and removing double slashes
+        $url = '/' . preg_replace('/\/\/+/', '/', trim($url, '/'));
+        foreach (self::getSiteIndexPaths() as $sitePath) {
+            // See if this url ends with a site prefix, and thus is a site index
+            if (str_ends_with($url, (string)$sitePath)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Return the normalized index path of every site, memoized so that the
+     * site URLs are only resolved once per request rather than once per site
+     * for every URL that is checked
+     *
+     * @return array
+     */
+    protected static function getSiteIndexPaths(): array
+    {
         $sites = Craft::$app->getSites()->getAllSites();
-        $result = false;
+        $cacheKey = '';
+        foreach ($sites as $site) {
+            $cacheKey .= $site->id . ':' . $site->baseUrl . '|';
+        }
+        if (self::$siteIndexPathsCacheKey === $cacheKey) {
+            return self::$siteIndexPaths;
+        }
+        $sitePaths = [];
         foreach ($sites as $site) {
             $sitePath = parse_url(self::siteUrl('/', null, null, $site->id), PHP_URL_PATH);
             if (!empty($sitePath)) {
                 // Normalizes a URI path by trimming leading/ trailing slashes and removing double slashes
                 $sitePath = '/' . preg_replace('/\/\/+/', '/', trim($sitePath, '/'));
             }
-            // Normalizes a URI path by trimming leading/ trailing slashes and removing double slashes
-            $url = '/' . preg_replace('/\/\/+/', '/', trim($url, '/'));
-            // See if this url ends with a site prefix, and thus is a site index
-            if (str_ends_with($url, $sitePath)) {
-                $result = true;
-            }
+            $sitePaths[] = $sitePath;
         }
+        self::$siteIndexPathsCacheKey = $cacheKey;
+        self::$siteIndexPaths = $sitePaths;
 
-        return $result;
+        return $sitePaths;
     }
 
     /**
