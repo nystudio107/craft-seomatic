@@ -1,5 +1,9 @@
 # SEOmatic Changelog
 
+## 4.1.25 - 2026.11.23 [CRITICAL]
+### Fixed
+* Repeatedly decode user input in `TextHelper::sanitizeUserInput()` to mitigate a RCE vulnerability
+
 ## 4.1.24 - 2026.11.27
 ### Fixed
 * Run `rawurldecode()` on URLs as part of the sanitization process
