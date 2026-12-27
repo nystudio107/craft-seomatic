@@ -345,7 +345,7 @@ class Text
             $str = html_entity_decode($str, ENT_NOQUOTES, 'UTF-8');
             $str = rawurldecode($str);
             // Remove any linebreaks
-            $str = (string)preg_replace("/\r|\n/", "", $str);
+            $str = (string)preg_replace("/\r|\n/", " ", $str);
             $str = HtmlPurifier::process($str, ['HTML.Allowed' => '']);
             $str = html_entity_decode($str, ENT_NOQUOTES, 'UTF-8');
             // Remove any embedded Twig code
