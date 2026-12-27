@@ -48,7 +48,7 @@ class JsonLdController extends Controller
     public function beforeAction($action): bool
     {
         if (!Seomatic::$settings->enableJsonLdEndpoint) {
-            $this->allowAnonymous = false;
+            $this->allowAnonymous = self::ALLOW_ANONYMOUS_NEVER;
         }
 
         return parent::beforeAction($action);
