@@ -4,7 +4,7 @@
     "name": "_plugin-vue2_normalizer"
   },
   "src/js/content-seo.js": {
-    "file": "assets/content-seo-C21j_tUw.js",
+    "file": "assets/content-seo-DOFUkbq2.js",
     "name": "content-seo",
     "src": "src/js/content-seo.js",
     "isEntry": true,
@@ -16,7 +16,7 @@
     ]
   },
   "src/js/dashboard.js": {
-    "file": "assets/dashboard-C11E6pVQ.js",
+    "file": "assets/dashboard-BztYM2LZ.js",
     "name": "dashboard",
     "src": "src/js/dashboard.js",
     "isEntry": true,
@@ -25,7 +25,7 @@
     ]
   },
   "src/js/seomatic-meta.js": {
-    "file": "assets/seomatic-meta-Cp4RrWHc.js",
+    "file": "assets/seomatic-meta-Bj7D4qnS.js",
     "name": "seomatic-meta",
     "src": "src/js/seomatic-meta.js",
     "isEntry": true,
