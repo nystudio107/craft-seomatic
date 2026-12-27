@@ -52,6 +52,7 @@ class Text
         'no' => 'Norwegian',
         'es' => 'Spanish',
     ];
+    public const MAX_PARSE_TRIES = 5;
 
     // Public Static Methods
     // =========================================================================
@@ -391,21 +392,28 @@ class Text
      */
     public static function sanitizeUserInput($str): string
     {
-        // Do some general cleanup
-        $str = html_entity_decode($str, ENT_NOQUOTES, 'UTF-8');
-        $str = rawurldecode($str);
-        // Remove any linebreaks
-        $str = (string)preg_replace("/\r|\n/", "", $str);
-        $str = HtmlPurifier::process($str, ['HTML.Allowed' => '']);
-        $str = html_entity_decode($str, ENT_NOQUOTES, 'UTF-8');
-        // Remove any embedded Twig code
-        $str = preg_replace('/{{.*?}}/', '', $str);
-        $str = preg_replace('/{%.*?%}/', '', $str);
-        // Change single brackets to parenthesis
-        $str = preg_replace('/{/', '(', $str);
-        $str = preg_replace('/}/', ')', $str);
-        if (empty($str)) {
-            $str = '';
+        $tries = self::MAX_PARSE_TRIES;
+        $value = '';
+        // Decode it repeatedly until it doesn't change
+        while ($str !== $value && $tries) {
+            $tries--;
+            $value = $str;
+            // Do some general cleanup
+            $str = html_entity_decode($str, ENT_NOQUOTES, 'UTF-8');
+            $str = rawurldecode($str);
+            // Remove any linebreaks
+            $str = (string)preg_replace("/\r|\n/", "", $str);
+            $str = HtmlPurifier::process($str, ['HTML.Allowed' => '']);
+            $str = html_entity_decode($str, ENT_NOQUOTES, 'UTF-8');
+            // Remove any embedded Twig code
+            $str = preg_replace('/{{.*?}}/', '', $str);
+            $str = preg_replace('/{%.*?%}/', '', $str);
+            // Change single brackets to parenthesis
+            $str = preg_replace('/{/', '(', $str);
+            $str = preg_replace('/}/', ')', $str);
+            if (empty($str)) {
+                $str = '';
+            }
         }
 
         return $str;
