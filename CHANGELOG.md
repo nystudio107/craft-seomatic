@@ -1,5 +1,10 @@
 # SEOmatic Changelog
 
+## 3.5.27 - 2026.12.27 [CRITICAL]
+### Fixed
+* Repeatedly decode user input in `TextHelper::sanitizeUserInput()` to mitigate a RCE vulnerability
+* Replace linebreaks with spaces when sanitizing user input, for more readable output ([#1798](https://github.com/nystudio107/craft-seomatic/issues/1798))
+
 ## 3.5.26 - 2026.11.27
 ### Fixed
 * Run `rawurldecode()` on URLs as part of the sanitization process
