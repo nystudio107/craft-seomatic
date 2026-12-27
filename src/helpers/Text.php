@@ -51,7 +51,6 @@ class Text
         'no' => 'Norwegian',
         'es' => 'Spanish',
     ];
-    public const MAX_PARSE_TRIES = 5;
 
     // Public Static Methods
     // =========================================================================
@@ -390,11 +389,9 @@ class Text
      */
     public static function sanitizeUserInput($str): string
     {
-        $tries = self::MAX_PARSE_TRIES;
         $value = '';
         // Decode it repeatedly until it doesn't change
-        while ($str !== $value && $tries) {
-            $tries--;
+        while ($str !== $value) {
             $value = $str;
             // Do some general cleanup
             $str = html_entity_decode($str, ENT_NOQUOTES, 'UTF-8');
