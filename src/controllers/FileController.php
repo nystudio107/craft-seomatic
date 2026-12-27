@@ -47,7 +47,7 @@ class FileController extends Controller
     public function beforeAction($action): bool
     {
         if (!Seomatic::$settings->enableSeoFileLinkEndpoint) {
-            $this->allowAnonymous = false;
+            $this->allowAnonymous = self::ALLOW_ANONYMOUS_NEVER;
         }
 
         return parent::beforeAction($action);

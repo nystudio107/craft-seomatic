@@ -1,5 +1,11 @@
 # SEOmatic Changelog
 
+## 5.1.26 - 2026.12.27 [CRITICAL]
+### Fixed
+* Repeatedly decode user input in `TextHelper::sanitizeUserInput()` to mitigate a RCE vulnerability
+* Replace linebreaks with spaces when sanitizing user input, for more readable output ([#1798](https://github.com/nystudio107/craft-seomatic/issues/1798))
+* Fixed an issue on Craft 5.12.7 with dev mode on, that caused SEOmatic's JSON-LD and meta-container action endpoints return a 500 ([#1800](https://github.com/nystudio107/craft-seomatic/issues/1800))
+
 ## 5.1.25 - 2026.11.27
 ### Fixed
 * Run `rawurldecode()` on URLs as part of the sanitization process

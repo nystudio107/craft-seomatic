@@ -56,7 +56,7 @@ class MetaContainerController extends Controller
     public function beforeAction($action): bool
     {
         if (!Seomatic::$settings->enableMetaContainerEndpoint) {
-            $this->allowAnonymous = false;
+            $this->allowAnonymous = self::ALLOW_ANONYMOUS_NEVER;
         }
 
         return parent::beforeAction($action);
